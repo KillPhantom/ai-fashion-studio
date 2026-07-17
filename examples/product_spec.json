@@ -1,0 +1,18 @@
+{
+  "analyzer": "mock",
+  "category": "jacket",
+  "fit": "cropped",
+  "forbidden_changes": [
+    "do not mirror logos or text",
+    "do not add garment structures",
+    "do not change the product color"
+  ],
+  "must_preserve": [
+    "black primary color",
+    "logo placement and orientation",
+    "6 buttons"
+  ],
+  "primary_color": "black",
+  "schema_version": "1.0.0",
+  "sleeve": "long"
+}

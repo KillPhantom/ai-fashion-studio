@@ -1,0 +1,239 @@
+{
+  "id": "8ef76165-2cc1-47ac-b4a2-f4db9a6df9d1",
+  "revision": 0,
+  "last_node_id": 10,
+  "last_link_id": 28,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [-1120, -120],
+      "size": [280, 320],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [1]},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "properties": {"Node name for S&R": "LoadImage", "cnr_id": "comfy-core"},
+      "widgets_values": ["", "image"]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [-1120, 260],
+      "size": [280, 320],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [2]},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "properties": {"Node name for S&R": "LoadImage", "cnr_id": "comfy-core"},
+      "widgets_values": ["", "image"]
+    },
+    {
+      "id": 3,
+      "type": "AFS_LoadProductAssets",
+      "pos": [-760, 20],
+      "size": [360, 330],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {"name": "product_front", "type": "IMAGE", "link": 1},
+        {"name": "model_reference", "type": "IMAGE", "link": 2},
+        {"name": "product_name", "type": "STRING", "widget": {"name": "product_name"}, "link": null},
+        {"name": "product_description", "type": "STRING", "widget": {"name": "product_description"}, "link": null},
+        {"name": "run_id", "type": "STRING", "widget": {"name": "run_id"}, "link": null}
+      ],
+      "outputs": [
+        {"name": "product_front", "type": "IMAGE", "links": [4, 17]},
+        {"name": "model_reference", "type": "IMAGE", "links": [5, 18]},
+        {"name": "product_bundle", "type": "AFS_PRODUCT_BUNDLE", "links": [3, 6, 22]},
+        {"name": "bundle_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_LoadProductAssets"},
+      "widgets_values": [
+        "Black cropped jacket",
+        "Black cropped jacket with long sleeves, six buttons, and a left chest logo.",
+        ""
+      ]
+    },
+    {
+      "id": 4,
+      "type": "AFS_AnalyzeProductMock",
+      "pos": [-330, 20],
+      "size": [310, 120],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [{"name": "product_bundle", "type": "AFS_PRODUCT_BUNDLE", "link": 3}],
+      "outputs": [
+        {"name": "product_specification", "type": "AFS_PRODUCT_SPEC", "links": [7, 23]},
+        {"name": "specification_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_AnalyzeProductMock"},
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "AFS_VirtualTryOnCandidatesMock",
+      "pos": [80, 20],
+      "size": [360, 260],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {"name": "product_front", "type": "IMAGE", "link": 4},
+        {"name": "model_reference", "type": "IMAGE", "link": 5},
+        {"name": "product_bundle", "type": "AFS_PRODUCT_BUNDLE", "link": 6},
+        {"name": "product_specification", "type": "AFS_PRODUCT_SPEC", "link": 7},
+        {"name": "candidate_count", "type": "INT", "widget": {"name": "candidate_count"}, "link": null},
+        {"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": null}
+      ],
+      "outputs": [
+        {"name": "candidate_images", "type": "IMAGE", "links": [8, 10, 19]},
+        {"name": "candidate_set", "type": "AFS_CANDIDATE_SET", "links": [9, 11, 24]},
+        {"name": "candidate_metadata_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_VirtualTryOnCandidatesMock"},
+      "widgets_values": [3, 42]
+    },
+    {
+      "id": 6,
+      "type": "AFS_EvaluateImageCandidatesMock",
+      "pos": [520, 20],
+      "size": [340, 140],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {"name": "candidate_images", "type": "IMAGE", "link": 8},
+        {"name": "candidate_set", "type": "AFS_CANDIDATE_SET", "link": 9}
+      ],
+      "outputs": [
+        {"name": "evaluations", "type": "AFS_EVALUATION_SET", "links": [12, 25]},
+        {"name": "evaluation_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_EvaluateImageCandidatesMock"},
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "AFS_RankCandidates",
+      "pos": [940, 20],
+      "size": [320, 180],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {"name": "candidate_images", "type": "IMAGE", "link": 10},
+        {"name": "candidate_set", "type": "AFS_CANDIDATE_SET", "link": 11},
+        {"name": "evaluations", "type": "AFS_EVALUATION_SET", "link": 12}
+      ],
+      "outputs": [
+        {"name": "selected_image", "type": "IMAGE", "links": [13, 20]},
+        {"name": "ranking", "type": "AFS_RANKING_RESULT", "links": [14, 26]},
+        {"name": "ranking_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_RankCandidates"},
+      "widgets_values": []
+    },
+    {
+      "id": 8,
+      "type": "AFS_ImageToVideoMock",
+      "pos": [1340, 20],
+      "size": [320, 210],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {"name": "selected_image", "type": "IMAGE", "link": 13},
+        {"name": "ranking", "type": "AFS_RANKING_RESULT", "link": 14},
+        {"name": "duration_seconds", "type": "INT", "widget": {"name": "duration_seconds"}, "link": null},
+        {"name": "fps", "type": "INT", "widget": {"name": "fps"}, "link": null}
+      ],
+      "outputs": [
+        {"name": "video", "type": "VIDEO", "links": [15, 21]},
+        {"name": "video_record", "type": "AFS_VIDEO_RECORD", "links": [16, 27]},
+        {"name": "video_metadata_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_ImageToVideoMock"},
+      "widgets_values": [5, 12]
+    },
+    {
+      "id": 9,
+      "type": "AFS_EvaluateVideoMock",
+      "pos": [1740, 20],
+      "size": [300, 140],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {"name": "video", "type": "VIDEO", "link": 15},
+        {"name": "video_record", "type": "AFS_VIDEO_RECORD", "link": 16}
+      ],
+      "outputs": [
+        {"name": "video_evaluation", "type": "AFS_VIDEO_EVALUATION", "links": [28]},
+        {"name": "video_evaluation_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "AFS_EvaluateVideoMock"},
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "AFS_ExportRun",
+      "pos": [1740, 270],
+      "size": [360, 440],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {"name": "product_front", "type": "IMAGE", "link": 17},
+        {"name": "model_reference", "type": "IMAGE", "link": 18},
+        {"name": "candidate_images", "type": "IMAGE", "link": 19},
+        {"name": "selected_image", "type": "IMAGE", "link": 20},
+        {"name": "video", "type": "VIDEO", "link": 21},
+        {"name": "product_bundle", "type": "AFS_PRODUCT_BUNDLE", "link": 22},
+        {"name": "product_specification", "type": "AFS_PRODUCT_SPEC", "link": 23},
+        {"name": "candidate_set", "type": "AFS_CANDIDATE_SET", "link": 24},
+        {"name": "evaluations", "type": "AFS_EVALUATION_SET", "link": 25},
+        {"name": "ranking", "type": "AFS_RANKING_RESULT", "link": 26},
+        {"name": "video_record", "type": "AFS_VIDEO_RECORD", "link": 27},
+        {"name": "video_evaluation", "type": "AFS_VIDEO_EVALUATION", "link": 28}
+      ],
+      "outputs": [{"name": "manifest_path", "type": "STRING", "links": null}],
+      "properties": {"Node name for S&R": "AFS_ExportRun"},
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [1, 1, 0, 3, 0, "IMAGE"], [2, 2, 0, 3, 1, "IMAGE"],
+    [3, 3, 2, 4, 0, "AFS_PRODUCT_BUNDLE"], [4, 3, 0, 5, 0, "IMAGE"],
+    [5, 3, 1, 5, 1, "IMAGE"], [6, 3, 2, 5, 2, "AFS_PRODUCT_BUNDLE"],
+    [7, 4, 0, 5, 3, "AFS_PRODUCT_SPEC"], [8, 5, 0, 6, 0, "IMAGE"],
+    [9, 5, 1, 6, 1, "AFS_CANDIDATE_SET"], [10, 5, 0, 7, 0, "IMAGE"],
+    [11, 5, 1, 7, 1, "AFS_CANDIDATE_SET"], [12, 6, 0, 7, 2, "AFS_EVALUATION_SET"],
+    [13, 7, 0, 8, 0, "IMAGE"], [14, 7, 1, 8, 1, "AFS_RANKING_RESULT"],
+    [15, 8, 0, 9, 0, "VIDEO"], [16, 8, 1, 9, 1, "AFS_VIDEO_RECORD"],
+    [17, 3, 0, 10, 0, "IMAGE"], [18, 3, 1, 10, 1, "IMAGE"],
+    [19, 5, 0, 10, 2, "IMAGE"], [20, 7, 0, 10, 3, "IMAGE"],
+    [21, 8, 0, 10, 4, "VIDEO"], [22, 3, 2, 10, 5, "AFS_PRODUCT_BUNDLE"],
+    [23, 4, 0, 10, 6, "AFS_PRODUCT_SPEC"], [24, 5, 1, 10, 7, "AFS_CANDIDATE_SET"],
+    [25, 6, 0, 10, 8, "AFS_EVALUATION_SET"], [26, 7, 1, 10, 9, "AFS_RANKING_RESULT"],
+    [27, 8, 1, 10, 10, "AFS_VIDEO_RECORD"], [28, 9, 0, 10, 11, "AFS_VIDEO_EVALUATION"]
+  ],
+  "groups": [
+    {"id": 1, "title": "Inputs and product analysis", "bounding": [-1160, -180, 1160, 820], "color": "#3f789e", "font_size": 24, "flags": {}},
+    {"id": 2, "title": "Candidate generation and selection", "bounding": [40, -180, 1260, 520], "color": "#3f9e63", "font_size": 24, "flags": {}},
+    {"id": 3, "title": "Mock video and export", "bounding": [1300, -180, 850, 940], "color": "#9e683f", "font_size": 24, "flags": {}}
+  ],
+  "config": {},
+  "extra": {"ds": {"scale": 0.72, "offset": [820, 260]}},
+  "version": 0.4
+}

@@ -1,0 +1,83 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {"image": "afs-mock-product.png"}
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {"image": "afs-mock-model.png"}
+  },
+  "3": {
+    "class_type": "AFS_LoadProductAssets",
+    "inputs": {
+      "product_front": ["1", 0],
+      "model_reference": ["2", 0],
+      "product_name": "Black cropped jacket",
+      "product_description": "Black cropped jacket with long sleeves, six buttons, and a left chest logo.",
+      "run_id": "mock-workflow-run"
+    }
+  },
+  "4": {
+    "class_type": "AFS_AnalyzeProductMock",
+    "inputs": {"product_bundle": ["3", 2]}
+  },
+  "5": {
+    "class_type": "AFS_VirtualTryOnCandidatesMock",
+    "inputs": {
+      "product_front": ["3", 0],
+      "model_reference": ["3", 1],
+      "product_bundle": ["3", 2],
+      "product_specification": ["4", 0],
+      "candidate_count": 3,
+      "seed": 42
+    }
+  },
+  "6": {
+    "class_type": "AFS_EvaluateImageCandidatesMock",
+    "inputs": {
+      "candidate_images": ["5", 0],
+      "candidate_set": ["5", 1]
+    }
+  },
+  "7": {
+    "class_type": "AFS_RankCandidates",
+    "inputs": {
+      "candidate_images": ["5", 0],
+      "candidate_set": ["5", 1],
+      "evaluations": ["6", 0]
+    }
+  },
+  "8": {
+    "class_type": "AFS_ImageToVideoMock",
+    "inputs": {
+      "selected_image": ["7", 0],
+      "ranking": ["7", 1],
+      "duration_seconds": 5,
+      "fps": 12
+    }
+  },
+  "9": {
+    "class_type": "AFS_EvaluateVideoMock",
+    "inputs": {
+      "video": ["8", 0],
+      "video_record": ["8", 1]
+    }
+  },
+  "10": {
+    "class_type": "AFS_ExportRun",
+    "inputs": {
+      "product_front": ["3", 0],
+      "model_reference": ["3", 1],
+      "candidate_images": ["5", 0],
+      "selected_image": ["7", 0],
+      "video": ["8", 0],
+      "product_bundle": ["3", 2],
+      "product_specification": ["4", 0],
+      "candidate_set": ["5", 1],
+      "evaluations": ["6", 0],
+      "ranking": ["7", 1],
+      "video_record": ["8", 1],
+      "video_evaluation": ["9", 0]
+    }
+  }
+}

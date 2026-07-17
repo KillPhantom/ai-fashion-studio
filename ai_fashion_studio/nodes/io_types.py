@@ -1,0 +1,11 @@
+"""Shared ComfyUI custom connection types."""
+
+from comfy_api.v0_0_2 import io
+
+PRODUCT_BUNDLE = io.Custom("AFS_PRODUCT_BUNDLE")
+PRODUCT_SPEC = io.Custom("AFS_PRODUCT_SPEC")
+CANDIDATE_SET = io.Custom("AFS_CANDIDATE_SET")
+EVALUATION_SET = io.Custom("AFS_EVALUATION_SET")
+RANKING_RESULT = io.Custom("AFS_RANKING_RESULT")
+VIDEO_RECORD = io.Custom("AFS_VIDEO_RECORD")
+VIDEO_EVALUATION = io.Custom("AFS_VIDEO_EVALUATION")
