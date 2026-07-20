@@ -18,17 +18,19 @@ Product fidelity takes priority over creative quality. Important intermediate as
 
 ## Current status
 
-Milestones 0 and 1 are complete. The project now includes:
+Milestones 0, 1, and 2 are complete. The project now includes:
 
 - A directly installable ComfyUI V3 node pack tested on ComfyUI 0.28.0.
 - Environment-only configuration with bounded defaults.
 - Eight zero-cost workflow nodes covering product setup through video export.
 - Deterministic mock analysis, candidate generation, scoring, ranking, and motion.
+- Real OpenAI product analysis, spec-aware candidate QA, and creative scene editing behind provider-dropdown nodes.
+- Structured-output contracts, per-run cost tracking with a configurable ceiling, and bounded retries for transient API failures.
 - Native ComfyUI `IMAGE` and `VIDEO` outputs with previewable intermediates.
 - Atomic local export of inputs, candidates, selected image, MP4, and manifest JSON.
-- Importable visual and API-format mock workflows.
+- Importable visual and API-format mock workflows plus a live analysis workflow.
 
-No paid generation provider or model download is included yet. See [PROJECT_TRACKING.md](PROJECT_TRACKING.md) for implementation status and evidence.
+Virtual try-on (FASHN) and real image-to-video are not included yet; those stages still use the mock provider. See [PROJECT_TRACKING.md](PROJECT_TRACKING.md) for implementation status and evidence.
 
 ## Planned architecture
 
@@ -78,8 +80,19 @@ Milestone 0 variables:
 | `AIFS_PROVIDER_MODE` | `diagnostic` | Runtime mode |
 | `AIFS_OUTPUT_ROOT` | `output/ai-fashion-studio` | Run artifact root |
 | `AIFS_MAX_CANDIDATES` | `4` | Hard candidate ceiling |
-| `AIFS_MAX_RUN_COST_USD` | `5.00` | Per-run cost ceiling |
+| `AIFS_MAX_RUN_COST_USD` | `10.00` | Per-run cost ceiling |
 | `AIFS_LOG_LEVEL` | `INFO` | Application log level |
+| `AIFS_OPENAI_ANALYSIS_MODEL` | `gpt-5.5` | Analysis and image-QA model |
+| `AIFS_OPENAI_EDIT_MODEL` | `gpt-image-2` | Scene-edit model |
+| `AIFS_OPENAI_TIMEOUT_SECONDS` | `300` | Per-call timeout |
+| `AIFS_OPENAI_MAX_RETRIES` | `3` | Transient-failure retries |
+
+Milestone 2 variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI credential; process environment only |
+| `AIFS_ENABLE_PAID_TESTS` | Set to `1` to unskip the paid smoke test |
 
 Provider credentials will be added milestone by milestone and read from the process environment only.
 
@@ -93,6 +106,20 @@ Provider credentials will be added milestone by milestone and read from the proc
 6. Run the workflow.
 
 The workflow previews the source product, all candidates, and the selected image. `Export Run` writes results beneath `output/ai-fashion-studio/<run-id>/`. The mock video is a deterministic motion preview for orchestration testing; it is not generative inference.
+
+## Run the live analysis slice in ComfyUI
+
+1. Install the pack's requirements into the ComfyUI Python environment (`pip install -r requirements.txt`) and restart ComfyUI.
+2. Provide `OPENAI_API_KEY` in the ComfyUI process environment.
+3. Open [workflows/ui/live_analysis_slice.json](workflows/ui/live_analysis_slice.json), choose the two input images, and run.
+
+`Analyze Product` (gpt-5.5, structured output) and `Evaluate Image Candidates` (spec-aware QA) call OpenAI; `Creative Scene Edit` (gpt-image-2) edits the selected image with garment guardrails from the specification. Candidate generation and video still use the free mock provider until Milestones 3 and 4. Every live node has a `provider` dropdown, so the same graph runs zero-cost by switching each stage back to `mock`. Spend is tracked per run and stops at `AIFS_MAX_RUN_COST_USD`.
+
+The paid smoke test is gated and never runs by default:
+
+```bash
+AIFS_ENABLE_PAID_TESTS=1 OPENAI_API_KEY=sk-... python -m pytest tests/paid -m paid
+```
 
 Headless validation and smoke testing:
 

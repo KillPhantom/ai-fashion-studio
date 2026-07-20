@@ -1,6 +1,6 @@
 # AI Fashion Studio implementation tracker
 
-Last updated: 2026-07-16
+Last updated: 2026-07-19
 
 Status legend: `Not started`, `In progress`, `Blocked`, `Complete`.
 
@@ -10,7 +10,7 @@ Status legend: `Not started`, `In progress`, `Blocked`, `Complete`.
 | --- | --- | --- |
 | 0. Scaffold and compatibility baseline | Complete | Installable node pack, diagnostic node, configuration, tests, and architecture records |
 | 1. Mock vertical slice | Complete | Zero-cost end-to-end workflow with fixture images/video and manifest |
-| 2. OpenAI analysis, edit, and image QA | Not started | Real product analysis, optional image edit, and structured evaluation |
+| 2. OpenAI analysis, edit, and image QA | Complete | Real product analysis, optional image edit, and structured evaluation |
 | 3. FASHN virtual try-on | Not started | Real candidate generation with polling and normalized metadata |
 | 4. Real image-to-video | Not started | Downloaded, previewable MP4 and initial video QA |
 | 5. Workflow and reliability hardening | Not started | Modular UI/API workflows, validation, export, and smoke runner |
@@ -89,15 +89,45 @@ Objective: prove product assets through candidate ranking, mock video, and manif
 - Export result: `output/ai-fashion-studio/mock-workflow-run/` contains inputs, three candidates, selected PNG, MP4, and manifest.
 - Cost result: all provider and asset cost fields are `0.00`; no credential was required.
 
-Milestone 2 must not begin until the initial OpenAI model choices, cost ceiling, and paid-test authorization are confirmed.
+Milestone 2 began on 2026-07-19 after model choices (gpt-5.5 for analysis/QA, gpt-image-2 for scene edit), the cost ceiling ($10.00/run), and paid-test authorization were confirmed.
+
+## Milestone 2 — OpenAI analysis, edit, and image QA
+
+Objective: replace mock analysis, evaluation, and scene editing with real OpenAI calls while try-on and video remain mocked.
+
+### Implementation checklist
+
+- [x] Confirm model choices, cost ceiling, and paid-test authorization before starting.
+- [x] Reverify official OpenAI schemas and pricing at implementation time (gpt-5.5 structured outputs; gpt-image-2 `images.edit`; 2026-07-19).
+- [x] Add the `openai` SDK dependency and OpenAI configuration settings.
+- [x] Split provider protocols into per-capability interfaces.
+- [x] Implement the OpenAI adapter with lazy SDK import, env-only credentials, and injectable client.
+- [x] Add shared retry, cost-tracking, and media-encoding services.
+- [x] Add provider-dropdown nodes for analysis, spec-aware QA, and scene edit.
+- [x] Add the live analysis UI workflow and extend the validator (unknown-node detection).
+- [x] Add unit tests with a fake client plus the gated paid smoke test.
+- [x] Record acceptance evidence below.
+
+### Milestone 2 acceptance evidence
+
+Evidence will be recorded here after verification:
+
+- Unit result: 52 tests passed (plus 1 gated paid test skipped by default) on Python 3.11 on 2026-07-19.
+- Workflow validation: all three workflow JSON files passed structural, link, output-node, node-count, and secret checks.
+- Environment result: torch 2.10.0 (MPS available), torchvision 0.25.0, torchaudio 2.10.0, and openai 2.46.0 installed into the ComfyUI standalone env (Python 3.13.12); the pack is linked at `ComfyUI/custom_nodes/ai-fashion-studio`.
+- Real runtime result: all 12 registered nodes loaded through `comfy_api.v0_0_2` on ComfyUI 0.28.2 / Python 3.13.12.
+- Smoke result: the Milestone 1 mock slice executed end-to-end in the ComfyUI env (3 candidates, selected image, MP4, completed manifest).
+- Paid smoke result: both gated tests passed on 2026-07-19 — real gpt-5.5 analysis returned a structured specification for $0.0084, and a real gpt-image-2 scene edit returned a 1024x1024 tensor in 126 s for $0.2191. Total paid spend stayed under the $1.00 test budget.
+- Reliability fix during verification: SDK timeout/connection exceptions (no `status_code`) are now classified transient, and the default per-call timeout was raised to 300 s because high-quality gpt-image-2 edits take about two minutes.
+- Pending: live workflow execution through the ComfyUI UI.
 
 ## Later milestone acceptance checkpoints
 
 ### Milestone 2
 
-- [ ] Official OpenAI schemas reverified at implementation time.
-- [ ] Provider-specific formats remain inside adapters.
-- [ ] Paid smoke test is explicitly gated and cost bounded.
+- [x] Official OpenAI schemas reverified at implementation time.
+- [x] Provider-specific formats remain inside adapters.
+- [x] Paid smoke test is explicitly gated and cost bounded.
 
 ### Milestone 3
 
@@ -130,3 +160,6 @@ Milestone 2 must not begin until the initial OpenAI model choices, cost ceiling,
 | 2026-07-16 | Identified target runtime as ComfyUI 0.28.0 / Python 3.13.12 and updated the supported Python range. |
 | 2026-07-16 | Completed Milestone 0 after real ComfyUI import, node-contract, and quick-start verification. |
 | 2026-07-16 | Completed Milestone 1 with 25 tests, validated UI/API workflows, native mock video, manifest export, and a successful real ComfyUI API execution. |
+| 2026-07-19 | Confirmed Milestone 2 gates: gpt-5.5 (analysis/QA), gpt-image-2 (scene edit), $10.00/run ceiling, gated paid tests authorized. |
+| 2026-07-19 | Implemented Milestone 2: OpenAI adapter, capability protocols, retry/cost services, provider-dropdown nodes, live analysis workflow, 52 tests. |
+| 2026-07-19 | Completed Milestone 2: real ComfyUI node load on 0.28.2, mock slice smoke, and gated paid smoke passed (gpt-5.5 analysis $0.0084, gpt-image-2 edit $0.2191); timeout/retry hardening applied. |

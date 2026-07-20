@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from . import __version__
@@ -15,9 +16,10 @@ def build_diagnostics(settings: Settings | None = None) -> dict[str, Any]:
     return {
         "project": "AI Fashion Studio",
         "package_version": __version__,
-        "milestone": 0,
+        "milestone": 2,
         "comfy_api_version": COMFY_API_VERSION,
         "configuration": active_settings.safe_summary(),
+        "openai_configured": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
         "secrets_included": False,
         "status": "ready",
     }

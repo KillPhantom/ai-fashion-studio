@@ -7,7 +7,7 @@ import json
 from comfy_api.v0_0_2 import ComfyExtension, io
 
 from .diagnostics import build_diagnostics
-from .nodes import MILESTONE_ONE_NODES
+from .nodes import MILESTONE_ONE_NODES, MILESTONE_TWO_NODES
 
 
 class AFSDiagnostics(io.ComfyNode):
@@ -34,7 +34,7 @@ class AFSDiagnostics(io.ComfyNode):
 
 class AIFashionStudioExtension(ComfyExtension):
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [AFSDiagnostics, *MILESTONE_ONE_NODES]
+        return [AFSDiagnostics, *MILESTONE_ONE_NODES, *MILESTONE_TWO_NODES]
 
 
 async def comfy_entrypoint() -> AIFashionStudioExtension:

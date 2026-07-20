@@ -49,6 +49,15 @@ def _read_decimal(
     return value
 
 
+def _read_model(environment: Mapping[str, str], name: str, default: str) -> str:
+    value = environment.get(name, default).strip()
+    if not value:
+        raise ConfigurationError(f"{name} cannot be empty")
+    if any(character in value for character in " \t\n\r\"'"):
+        raise ConfigurationError(f"{name} contains invalid characters")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Validated non-secret runtime configuration.
@@ -61,8 +70,12 @@ class Settings:
     provider_mode: str = "diagnostic"
     output_root: Path = Path("output/ai-fashion-studio")
     max_candidates: int = 4
-    max_run_cost_usd: Decimal = Decimal("5.00")
+    max_run_cost_usd: Decimal = Decimal("10.00")
     log_level: str = "INFO"
+    openai_analysis_model: str = "gpt-5.5"
+    openai_edit_model: str = "gpt-image-2"
+    openai_timeout_seconds: int = 300
+    openai_max_retries: int = 3
 
     @classmethod
     def from_env(cls, environment: Mapping[str, str] | None = None) -> "Settings":
@@ -96,11 +109,31 @@ class Settings:
             max_run_cost_usd=_read_decimal(
                 env,
                 "AIFS_MAX_RUN_COST_USD",
-                Decimal("5.00"),
+                Decimal("10.00"),
                 minimum=Decimal("0"),
                 maximum=Decimal("1000"),
             ),
             log_level=log_level,
+            openai_analysis_model=_read_model(
+                env, "AIFS_OPENAI_ANALYSIS_MODEL", "gpt-5.5"
+            ),
+            openai_edit_model=_read_model(
+                env, "AIFS_OPENAI_EDIT_MODEL", "gpt-image-2"
+            ),
+            openai_timeout_seconds=_read_int(
+                env,
+                "AIFS_OPENAI_TIMEOUT_SECONDS",
+                300,
+                minimum=5,
+                maximum=600,
+            ),
+            openai_max_retries=_read_int(
+                env,
+                "AIFS_OPENAI_MAX_RETRIES",
+                3,
+                minimum=0,
+                maximum=10,
+            ),
         )
 
     def safe_summary(self) -> dict[str, object]:
@@ -112,4 +145,8 @@ class Settings:
             "max_candidates": self.max_candidates,
             "max_run_cost_usd": str(self.max_run_cost_usd),
             "log_level": self.log_level,
+            "openai_analysis_model": self.openai_analysis_model,
+            "openai_edit_model": self.openai_edit_model,
+            "openai_timeout_seconds": self.openai_timeout_seconds,
+            "openai_max_retries": self.openai_max_retries,
         }

@@ -28,7 +28,9 @@ class MockFashionProvider:
     name = "mock"
     model = "mock-fashion-v1"
 
-    def analyze(self, bundle: ProductAssetBundle) -> ProductSpecification:
+    def analyze(
+        self, bundle: ProductAssetBundle, product_image: Any = None
+    ) -> ProductSpecification:
         text = f"{bundle.product_name} {bundle.product_description}".lower()
         category = next(
             (item for item in ("jacket", "dress", "shirt", "pants", "skirt", "top") if item in text),
@@ -104,7 +106,10 @@ class MockFashionProvider:
         return torch.cat(outputs, dim=0), CandidateSet(run_id, tuple(records))
 
     def evaluate_candidates(
-        self, candidates: Any, candidate_set: CandidateSet
+        self,
+        candidates: Any,
+        candidate_set: CandidateSet,
+        specification: ProductSpecification | None = None,
     ) -> EvaluationSet:
         evaluations = []
         for record in candidate_set.candidates:

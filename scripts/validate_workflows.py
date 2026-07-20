@@ -16,7 +16,22 @@ CUSTOM_NODE_TYPES = {
     "AFS_ImageToVideoMock",
     "AFS_EvaluateVideoMock",
     "AFS_ExportRun",
+    "AFS_AnalyzeProduct",
+    "AFS_EvaluateImageCandidates",
+    "AFS_SceneEdit",
 }
+
+
+def _unknown_custom_nodes(referenced_types: set) -> list[str]:
+    """Flag AFS-prefixed node types this node pack does not register."""
+
+    return sorted(
+        node_type
+        for node_type in referenced_types
+        if isinstance(node_type, str)
+        and node_type.startswith("AFS_")
+        and node_type not in CUSTOM_NODE_TYPES
+    )
 SECRET_PATTERN = re.compile(
     r"(?:sk-[A-Za-z0-9_-]{16,}|bearer\s+[A-Za-z0-9._-]{16,}|api[_-]?key\s*[:=]\s*[^\s\"']+)",
     re.IGNORECASE,
@@ -56,9 +71,9 @@ def validate_api_workflow(path: Path) -> list[str]:
                 if value[0] not in node_ids:
                     errors.append(f"node {node_id} input {name} references missing node {value[0]}")
 
-    missing_custom_nodes = CUSTOM_NODE_TYPES - referenced_types
-    if missing_custom_nodes:
-        errors.append(f"missing custom nodes: {', '.join(sorted(missing_custom_nodes))}")
+    unknown_custom_nodes = _unknown_custom_nodes(referenced_types)
+    if unknown_custom_nodes:
+        errors.append(f"unknown custom nodes: {', '.join(unknown_custom_nodes)}")
     if not has_output:
         errors.append("workflow has no AFS_ExportRun output node")
     if len(workflow) > 100:
@@ -92,9 +107,9 @@ def validate_ui_workflow(path: Path) -> list[str]:
         if link[1] not in node_ids or link[3] not in node_ids:
             errors.append(f"link {link[0]} references a missing node")
     referenced_types = {node.get("type") for node in nodes if isinstance(node, dict)}
-    missing_custom_nodes = CUSTOM_NODE_TYPES - referenced_types
-    if missing_custom_nodes:
-        errors.append(f"missing custom nodes: {', '.join(sorted(missing_custom_nodes))}")
+    unknown_custom_nodes = _unknown_custom_nodes(referenced_types)
+    if unknown_custom_nodes:
+        errors.append(f"unknown custom nodes: {', '.join(unknown_custom_nodes)}")
     if "AFS_ExportRun" not in referenced_types:
         errors.append("workflow has no AFS_ExportRun output node")
     if len(nodes) > 100:
@@ -111,6 +126,7 @@ def main() -> int:
         default=[
             Path("workflows/api/mock_vertical_slice.json"),
             Path("workflows/ui/mock_vertical_slice.json"),
+            Path("workflows/ui/live_analysis_slice.json"),
         ],
     )
     args = parser.parse_args()

@@ -67,5 +67,5 @@ def test_diagnostic_node_loads_with_versioned_comfy_contract(monkeypatch) -> Non
 
     assert schema.node_id == "AFS_Diagnostics"
     assert node_list[0] is extension_module.AFSDiagnostics
-    assert len(node_list) == 9
+    assert len(node_list) == 12
     assert json.loads(output.values[0])["secrets_included"] is False

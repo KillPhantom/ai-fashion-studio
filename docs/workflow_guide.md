@@ -48,3 +48,19 @@ The API prompt can be modified before submission to use other uploaded filenames
 ## Important limitation
 
 The mock candidate and video pixels are deterministic transformations of the inputs. They verify plumbing and UX only; they do not predict the visual quality of real virtual try-on or video providers.
+
+# Live analysis workflow
+
+`workflows/ui/live_analysis_slice.json` upgrades three stages to real OpenAI calls while candidate generation and video stay mocked (until Milestones 3 and 4):
+
+1. `Analyze Product` sends the product image and text to `gpt-5.5` and parses a strict JSON-schema response into the product specification.
+2. `Evaluate Image Candidates` scores each candidate against that specification with `gpt-5.5` — garment fidelity first, then anatomy, identity, aesthetics, and technical quality.
+3. `Creative Scene Edit` applies the instruction with `gpt-image-2`, wrapping it with the specification's `must_preserve` and `forbidden_changes` constraints as guardrails.
+
+Each live node has a `provider` dropdown (`openai` or `mock`), so the graph degrades to zero-cost without rewiring. Requirements:
+
+- `OPENAI_API_KEY` in the ComfyUI process environment.
+- The pack's `requirements.txt` installed in the ComfyUI Python environment.
+- Per-run spend stops at `AIFS_MAX_RUN_COST_USD` (default $10.00); estimated costs land in the manifest's `estimated_cost_usd` fields.
+
+Transient failures (rate limits, 5xx, timeouts) retry with bounded exponential backoff; authentication and validation errors fail immediately.

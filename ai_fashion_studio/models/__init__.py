@@ -10,6 +10,7 @@ from .contracts import (
     ProductSpecification,
     RankingResult,
     RunManifest,
+    SceneEditRecord,
     VideoEvaluation,
     VideoRecord,
 )
@@ -24,6 +25,7 @@ __all__ = [
     "ProductSpecification",
     "RankingResult",
     "RunManifest",
+    "SceneEditRecord",
     "VideoEvaluation",
     "VideoRecord",
 ]

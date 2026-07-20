@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-fashion-studio"
-version = "0.2.0"
+version = "0.3.0"
 description = "API-first fashion generation and evaluation nodes for ComfyUI."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -12,7 +12,9 @@ license = { text = "License not yet selected" }
 authors = [
   { name = "AI Fashion Studio contributors" },
 ]
-dependencies = []
+dependencies = [
+  "openai>=1.99,<3",
+]
 
 [project.optional-dependencies]
 dev = [

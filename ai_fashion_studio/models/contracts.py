@@ -50,6 +50,7 @@ class ProductSpecification:
     must_preserve: tuple[str, ...]
     forbidden_changes: tuple[str, ...]
     analyzer: str = "mock"
+    estimated_cost_usd: str = "0.00"
     schema_version: str = SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:
@@ -106,6 +107,7 @@ class EvaluationSet:
     run_id: str
     evaluations: tuple[ImageEvaluation, ...]
     evaluator: str = "mock"
+    estimated_cost_usd: str = "0.00"
     schema_version: str = SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:
@@ -123,6 +125,23 @@ class RankingResult:
     selected_score: float
     ordered_candidate_ids: tuple[str, ...]
     formula_version: str = "garment-first-v1"
+    schema_version: str = SCHEMA_VERSION
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
+class SceneEditRecord:
+    edit_id: str
+    run_id: str
+    source_candidate_id: str
+    provider: str
+    model: str
+    instruction: str
+    status: str = "completed"
+    latency_ms: int = 0
+    estimated_cost_usd: str = "0.00"
     schema_version: str = SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:
